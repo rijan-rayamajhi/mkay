@@ -1,0 +1,23 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Mkay version, placeholder: "1.1.0" }
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes: { label: Mac and macOS version, placeholder: "MacBook Air M2, macOS 26.1" }
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes:
+      label: About the video
+      description: "If it happens with one file, its format and codecs. ffprobe or MediaInfo shows them."

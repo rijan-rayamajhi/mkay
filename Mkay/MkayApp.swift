@@ -1,0 +1,62 @@
+import SwiftUI
+
+@main
+struct MkayApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+    private let app: AppModel
+
+    init() {
+        OldName.adopt() // Before anything reads the library or settings.
+        app = .shared
+    }
+
+    var body: some Scene {
+        Window("Mkay", id: "main") {
+            RootView()
+                .environment(app)
+                .frame(minWidth: 720, minHeight: 480)
+                .preferredColorScheme(.dark)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 1180, height: 760)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("Add Videos…") { app.chooseVideos() }.keyboardShortcut("o")
+            }
+            CommandGroup(replacing: .help) {
+                Link("Mkay on GitHub", destination: URL(string: "https://github.com/rijan-rayamajhi/mkay")!)
+                Button("Licenses") {
+                    for name in ["LGPL-3.0", "GPL-3.0", "ThirdPartyNotices"] {
+                        if let file = Bundle.main.url(forResource: name, withExtension: "txt") { NSWorkspace.shared.open(file) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Version 1.0.0 was called Matinee. Brings its library and settings along, once.
+private enum OldName {
+    static func adopt() {
+        let files = FileManager.default, support = URL.applicationSupportDirectory
+        let old = support.appending(path: "Matinee"), new = support.appending(path: "Mkay")
+        guard files.fileExists(atPath: old.path), !files.fileExists(atPath: new.path) else { return }
+        do { try files.moveItem(at: old, to: new) }
+        catch { NSLog("Mkay: could not move the old library: %@", error.localizedDescription); return }
+        if let settings = UserDefaults(suiteName: "local.matinee.player") {
+            for key in ["volume", "fills"] {
+                if let value = settings.object(forKey: key) { UserDefaults.standard.set(value, forKey: key) }
+            }
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func application(_ application: NSApplication, open urls: [URL]) { AppModel.shared.open(urls) }
+    func applicationDidBecomeActive(_ notification: Notification) { AppModel.shared.library.refresh() }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationWillTerminate(_ notification: Notification) { AppModel.shared.savePosition(); AppModel.shared.library.flush() }
+    #if DEBUG
+    func applicationDidFinishLaunching(_ notification: Notification) { SelfTest.start() }
+    #endif
+}

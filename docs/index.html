@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mkay: an MKV player for Mac</title>
+<meta name="description" content="A free, open source Mac app that plays MKV and other videos. Native, private, and built around a glass bubble you drag to find your place.">
+<link rel="canonical" href="https://rijan-rayamajhi.github.io/mkay/">
+<meta property="og:title" content="Mkay: an MKV player for Mac">
+<meta property="og:description" content="Free and open source. Add your videos, play them, that's it.">
+<meta property="og:image" content="https://rijan-rayamajhi.github.io/mkay/images/player.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141519">
+<link rel="icon" href="images/icon.png">
+<style>
+:root { --ground:#141519; --panel:#1d1f25; --line:#30333c; --text:#f2f1ee; --soft:#a9abb4; --warm:#e9b684; color-scheme:dark }
+* { box-sizing:border-box; margin:0 }
+html { scroll-behavior:smooth }
+body { background:var(--ground); color:var(--text); font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased }
+.wrap { width:min(1120px,100% - 40px); margin-inline:auto }
+a { color:inherit; text-underline-offset:3px }
+a:focus-visible, input:focus-visible + .bubble { outline:3px solid var(--warm); outline-offset:3px }
+img { display:block; max-width:100%; height:auto }
+h1,h2 { letter-spacing:-.025em; line-height:1.08; text-wrap:balance; font-weight:700 }
+h1 { font-size:clamp(38px,6.2vw,68px); max-width:13em }
+h2 { font-size:clamp(28px,3.6vw,40px) }
+h3 { font-size:17px; font-weight:600 }
+p { text-wrap:pretty }
+.soft { color:var(--soft) }
+header { display:flex; align-items:center; justify-content:space-between; padding:22px 0 }
+.brand { display:flex; align-items:center; gap:10px; font-weight:600; text-decoration:none }
+nav { display:flex; gap:24px; font-size:15px }
+nav a { color:var(--soft); text-decoration:none } nav a:hover { color:var(--text) }
+.intro { padding:clamp(36px,6vw,72px) 0 clamp(32px,4vw,48px); display:grid; gap:20px }
+.intro > p { font-size:clamp(18px,2vw,21px); max-width:34em }
+.get { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:6px }
+.button { background:#fff; color:#111; border-radius:99px; padding:13px 28px; font-weight:600; text-decoration:none; transition:opacity .15s }
+.button:hover { opacity:.85 }
+.get small { font-size:14px; color:var(--soft) }
+
+/* The bubble: a working copy of the app's own playhead */
+.screen { background:#000; border-radius:18px; overflow:hidden; border:1px solid var(--line) }
+.screen canvas { display:block; width:100%; aspect-ratio:1120/468 }
+.deck { padding:0 clamp(16px,3vw,32px) 22px }
+.deck .name { display:flex; justify-content:space-between; align-items:end; padding:16px 0 4px; font-weight:600; font-size:clamp(17px,2.2vw,22px) }
+.deck .name span { font-size:14px; font-weight:400; color:var(--soft) }
+.scrub { position:relative; height:44px; --at:.3 }
+.track,.fill { position:absolute; top:19px; height:6px; border-radius:9px; left:0 }
+.track { right:0; background:#46484f } .fill { width:calc(var(--at)*100%); background:#fff }
+.scrub input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:grab; z-index:2; margin:0; touch-action:pan-y }
+.scrub input:active { cursor:grabbing }
+.bubble { position:absolute; top:22px; left:calc(var(--at)*100%); width:18px; height:12px; border-radius:99px; background:#fff; transform:translate(-50%,-50%); transition:width .28s cubic-bezier(.3,1.5,.5,1),height .28s cubic-bezier(.3,1.5,.5,1),background .2s; pointer-events:none }
+.held .bubble { width:calc(46px + var(--pull,0)*1px); height:32px; background:linear-gradient(180deg,#ffffff59,#ffffff14 45%,#ffffff38); box-shadow:inset 0 0 0 1px #ffffff8c,inset 0 -5px 9px #ffffff33,0 5px 16px #0009; backdrop-filter:blur(1.5px) }
+.times { display:flex; justify-content:space-between; font-size:13px; font-variant-numeric:tabular-nums; color:var(--soft) }
+
+section { padding:clamp(64px,9vw,112px) 0 0 }
+.lead { display:grid; gap:12px; max-width:38em; margin-bottom:32px }
+.shot { border-radius:16px; border:1px solid var(--line) }
+.gestures { display:grid; grid-template-columns:1fr 1fr; border-radius:16px; overflow:hidden; border:1px solid var(--line); position:relative; background:#000 url(images/film/20.jpg) center/cover }
+.gestures > div { background:#0b0c0fb8; padding:clamp(28px,5vw,56px) clamp(16px,4vw,44px); display:grid; gap:8px; justify-items:center; align-content:start; text-align:center }
+.gestures > div + div { border-left:1px dashed #ffffff40 }
+.gestures .wide { grid-column:1/-1; border-left:0!important; border-top:1px dashed #ffffff40 }
+.gestures svg { width:40px; height:40px; stroke:var(--warm); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.gestures p { font-size:15px; color:#cfd0d6; max-width:22em }
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:28px 40px; border-top:1px solid var(--line); padding-top:32px }
+.facts p { color:var(--soft); font-size:16px; margin-top:4px }
+.install { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:32px 64px }
+ol { padding:0; list-style:none; counter-reset:n; display:grid; gap:22px }
+li { counter-increment:n; padding-left:46px; position:relative }
+li::before { content:counter(n); position:absolute; left:0; top:-1px; width:30px; height:30px; border-radius:50%; background:var(--panel); border:1px solid var(--line); display:grid; place-items:center; font-size:14px; font-weight:600 }
+li p { color:var(--soft); font-size:16px }
+.last { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:clamp(28px,5vw,56px); display:grid; gap:16px; justify-items:start }
+.last > p { max-width:38em }
+footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); padding:28px 0 48px; font-size:14px; color:var(--soft); display:grid; gap:8px }
+@media (max-width:760px) { .install { grid-template-columns:1fr } nav a:not(:last-child) { display:none } }
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="images/icon.png" width="32" height="32" alt="">Mkay</a>
+    <nav><a href="#gestures">Gestures</a><a href="#install">Install</a><a href="https://github.com/rijan-rayamajhi/mkay">GitHub</a></nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>MKV? Mkay.</h1>
+      <p class="soft">A Mac player for the files QuickTime won’t open, with a library, a glass playhead and nothing to set up. Add your videos and press play.</p>
+      <div class="get">
+        <a class="button" href="https://github.com/rijan-rayamajhi/mkay/releases/latest/download/Mkay.dmg">Download for Mac</a>
+        <small>Free and open source. Needs Apple silicon and macOS 26.</small>
+      </div>
+    </div>
+
+    <div class="screen">
+      <canvas width="1120" height="468" role="img" aria-label="A scene from Tears of Steel, following the playhead below"></canvas>
+      <div class="deck">
+        <div class="name">Tears of Steel <span>Drag the playhead</span></div>
+        <div class="scrub">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" min="0" max="1000" value="300" aria-label="Playhead">
+          <div class="bubble"></div>
+        </div>
+        <div class="times"><span id="now"></span><span id="left"></span></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="lead">
+        <h2>Pick up where you left off</h2>
+        <p class="soft">Mkay takes each poster from the video itself and remembers your place in every one. Your files stay where they are and are never changed.</p>
+      </div>
+      <img class="shot" src="images/home.jpg" width="1920" height="1200" loading="lazy" alt="Mkay’s home page: a large film still with a Resume button, and a Continue Watching row below">
+    </section>
+
+    <section id="gestures">
+      <div class="lead">
+        <h2>The whole picture is a control</h2>
+        <p class="soft">Drag on the video, or swipe with two fingers. The keyboard works too: space, arrows, F for full screen, Z to fill the screen.</p>
+      </div>
+      <div class="gestures">
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Brightness</h3><p>Up or down on the left half</p></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Volume</h3><p>Up or down on the right half</p></div>
+        <div class="wide"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20h30M12 13l-7 7 7 7M28 13l7 7-7 7"/></svg><h3>Find your place</h3><p>Left or right, anywhere</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="facts">
+        <div><h3>Plays what you have</h3><p>MKV, MP4, MOV, WebM and more, with H.264, HEVC, AV1 and HDR.</p></div>
+        <div><h3>Moves smoothly</h3><p>Decodes on the Mac’s video hardware and shows frames in step with your display.</p></div>
+        <div><h3>Subtitles and audio</h3><p>Switch between the tracks inside the file while you watch.</p></div>
+        <div><h3>Keeps to itself</h3><p>No account, no ads and no tracking.</p></div>
+      </div>
+    </section>
+
+    <section id="install" class="install">
+      <div class="lead">
+        <h2>Install in a minute</h2>
+        <p class="soft">macOS will stop Mkay the first time you open it. That’s because the app isn’t notarized by Apple, which needs a paid developer account. You can read all of the code, or build it yourself.</p>
+      </div>
+      <ol>
+        <li><h3>Download and drag</h3><p>Open Mkay.dmg and drag Mkay to Applications.</p></li>
+        <li><h3>Open it once</h3><p>macOS says it was blocked. Close that message.</p></li>
+        <li><h3>Allow it</h3><p>Within an hour, go to System Settings, then Privacy &amp; Security. Scroll down to Security and click Open Anyway.</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="last">
+        <h2>Open source, under the MIT License</h2>
+        <p class="soft">Written in SwiftUI, with mpv doing the playback. Bug reports, ideas and pull requests are welcome.</p>
+        <div class="get"><a class="button" href="https://github.com/rijan-rayamajhi/mkay">See the code</a><a href="https://github.com/rijan-rayamajhi/mkay/issues">Report a problem</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Film stills: Tears of Steel, Big Buck Bunny, Sintel and Caminandes, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY</a>.</p>
+    <p>Mkay includes mpv, FFmpeg and other libraries under <a href="https://github.com/rijan-rayamajhi/mkay/blob/main/Mkay/Legal/ThirdPartyNotices.txt">their own licenses</a>.</p>
+  </footer>
+</div>
+<script>
+const count = 40, start = 196, step = 2, length = 734
+const scrub = document.querySelector('.scrub'), input = scrub.querySelector('input')
+const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d')
+const frames = Array(count)
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+let last = null, settle
+
+function load(i) {
+  if (frames[i]) return
+  frames[i] = new Image()
+  frames[i].onload = draw
+  frames[i].src = 'images/film/' + String(i + 1).padStart(2, '0') + '.jpg'
+}
+function draw() {
+  const at = input.value / 1000, want = Math.round(at * (count - 1)), time = start + at * (count - 1) * step
+  scrub.style.setProperty('--at', at)
+  document.getElementById('now').textContent = clock(time)
+  document.getElementById('left').textContent = '-' + clock(length - time)
+  input.setAttribute('aria-valuetext', clock(time))
+  load(want)
+  // Until the exact frame arrives, show the closest one that has.
+  for (let d = 0; d < count; d++) for (const i of [want - d, want + d]) {
+    if (frames[i]?.complete && frames[i].naturalWidth) { pen.drawImage(frames[i], 0, 0, canvas.width, canvas.height); return }
+  }
+}
+input.addEventListener('input', () => {
+  // Fast drags stretch the bubble, as in the app.
+  scrub.style.setProperty('--pull', Math.min(22, Math.abs(input.value - (last ?? input.value)) * 1.2))
+  last = input.value
+  clearTimeout(settle); settle = setTimeout(() => scrub.style.setProperty('--pull', 0), 90)
+  draw()
+})
+input.addEventListener('pointerdown', () => scrub.classList.add('held'))
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { scrub.classList.remove('held'); last = null })
+draw()
+addEventListener('load', () => { for (let i = 0; i < count; i++) load(i) })
+</script>
+</body>
+</html>
