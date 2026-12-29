@@ -12,7 +12,8 @@ Use the bug report form. The most useful details are your macOS version, your Ma
 2. Open `Mkay.xcodeproj` in Xcode 26 or later. New files in the `Mkay` folder are added to the project automatically.
 3. Make the change, and match the style around it: small types, plain names, comments that say why.
 4. Try it with a real video: play, pause, seek, resize, full screen.
-5. Open a pull request that says what changed and how you checked it. Add a screenshot if it's visible.
+5. If people will notice the change, add a line to `CHANGELOG.md` under `## Unreleased` at the top (add that heading if it isn't there), in a group called Added, Changed, Fixed or Removed.
+6. Open a pull request that says what changed and how you checked it. Add a screenshot if it's visible.
 
 Two things to know in the player code:
 
@@ -33,8 +34,9 @@ build/Build/Products/Debug/Mkay.app/Contents/MacOS/Mkay
 
 ## Making a release (maintainers)
 
-1. Update `MARKETING_VERSION` in the project and `CHANGELOG.md`.
-2. Run `Tools/release.sh`.
-3. `gh release create vX.Y.Z dist/Mkay.dmg dist/Mkay.dmg.sha256`. Keep the file name, because the download links depend on it.
+1. Update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the project. In `CHANGELOG.md`, turn `## Unreleased` into `## X.Y.Z (YYYY-MM-DD)`.
+2. Run `Tools/changelog.py`. It makes the website's What's new page from `CHANGELOG.md`, so never edit `docs/changelog.html` by hand.
+3. Run `Tools/release.sh`. It stops if the version has no changelog entry or the page is out of date.
+4. Commit and push, then `gh release create vX.Y.Z dist/Mkay.dmg dist/Mkay.dmg.sha256`. `Tools/changelog.py X.Y.Z` prints the notes to use. Keep the file name, because the download links depend on it.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE), and to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

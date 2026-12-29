@@ -2,6 +2,7 @@
 # Builds Mkay and packs it as dist/Mkay.dmg, with a checksum next to it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+Tools/changelog.py --check  # no release without a changelog entry
 xcodebuild -project Mkay.xcodeproj -scheme Mkay -configuration Release -derivedDataPath build -quiet \
   DEPLOYMENT_POSTPROCESSING=YES STRIP_STYLE=non-global build  # stripping removes local folder paths
 app=build/Build/Products/Release/Mkay.app

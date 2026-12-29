@@ -19,6 +19,7 @@ QuickTime doesn't open MKV files. Mkay does, in an app that looks and feels like
 - **Has gestures** for seeking, volume and screen brightness.
 - **Switches subtitles and audio tracks** inside the file.
 - **Fits or fills** the screen.
+- **Floats over other apps** with Picture in Picture, while you browse or work.
 - **Stays private.** No account, no tracking. Your video files are never changed.
 
 ## Install
@@ -41,17 +42,20 @@ You only do this once per version. If you'd rather not trust a download, [build 
 | M | Mute |
 | F | Full screen |
 | Z | Fit, or zoom to fill |
+| P | Picture in Picture |
 | Esc | Leave full screen, or go back |
 | ⌘O | Add videos |
 
-| Drag on the video, or swipe with two fingers | |
+| Swipe with two fingers | |
 |---|---|
 | Left or right | Move through the video |
-| Up or down, left half | Screen brightness |
-| Up or down, right half | Volume |
+| Up or down, on the left of the trackpad | Screen brightness |
+| Up or down, on the right of the trackpad | Volume |
 | Pinch | Fit, or zoom to fill |
 
-Brightness changes the Mac's real screen brightness and stays that way afterwards. Drag the top edge to move the window.
+The pointer can be anywhere on the video. With a mouse, drag on the left or right half of the video instead.
+
+Volume and brightness are the Mac's own, the same as the keyboard keys change, so they stay that way afterwards. Drag the top edge to move the window.
 
 ## Build it yourself
 
@@ -71,7 +75,7 @@ Mkay is written in SwiftUI. Playback is [mpv](https://mpv.io) through [MPVKit](h
 
 | Folder | |
 |---|---|
-| `Mkay/Engine` | The mpv wrapper, video view, gestures, still frames, brightness |
+| `Mkay/Engine` | The mpv wrapper, video view, gestures, still frames, volume, brightness, Picture in Picture |
 | `Mkay/Library` | The saved library and poster cache |
 | `Mkay/UI` | Pages, player controls, shared styles |
 | `Mkay/SelfTest.swift`, `PerfTest.swift` | Scripted checks and frame timing, debug builds only |
@@ -81,8 +85,15 @@ The library is kept in `~/Library/Application Support/Mkay`.
 ## Known limits
 
 - Apple silicon only.
+- Picture in Picture uses a private macOS interface too. If an update removes it, the button disappears.
+- After returning from Picture in Picture, frames are paced slightly less evenly until Mkay is reopened. None are dropped.
 - Brightness uses a private macOS interface, so a system update could break it. Displays that refuse are dimmed in the picture instead, which hasn't been tested on a real external monitor yet.
+- Outputs without their own volume control, such as many HDMI screens, are turned down inside Mkay instead. This hasn't been tested on a real one yet.
 - Very fast scrolling in a large library can still hitch slightly.
+
+## What's new
+
+Every version and its changes are on the [What's new page](https://rijan-rayamajhi.github.io/mkay/changelog.html) and in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

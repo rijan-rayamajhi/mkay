@@ -35,9 +35,16 @@ final class VideoView: NSView {
     var onPinch: (_ outward: Bool) -> Void = { _ in }
     var onSwipe: (Swipe) -> Void = { _ in }
     var onResize: () -> Void = {}
+    var onWindowChange: () -> Void = {}
+    /// In Picture in Picture the system handles the mouse, so clicks and drags pass through.
+    var floating = false
     private var movingWindow = false
     private var origin: NSPoint?
     private var swipe = SwipeTracker()
+    private var monitor: Any?
+    /// Where the fingers are on the trackpad, from 0 at its left edge to 1 at its right.
+    var fingers: CGFloat? { didSet { touched = ProcessInfo.processInfo.systemUptime } }
+    private var touched = 0.0
 
     init() {
         super.init(frame: NSRect(x: 0, y: 0, width: 1280, height: 720))
@@ -62,6 +69,8 @@ final class VideoView: NSView {
         videoLayer.drawableSize = size
         onResize()
     }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { floating ? nil : super.hitTest(point) }
 
     private var pinch = 0.0
     override func magnify(with event: NSEvent) {
@@ -92,13 +101,37 @@ final class VideoView: NSView {
         if event.clickCount == 2 { onDoubleClick() }
     }
 
-    /// Two fingers on a trackpad work like a drag; a plain mouse wheel nudges the level.
+    /// While the player is open, two-finger swipes work wherever the pointer is, even over a button.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil; fingers = nil
+        onWindowChange()
+        guard let window, !floating else { return }
+        // Without this, macOS doesn't send finger positions.
+        for view in [self, window.contentView] { view?.allowedTouchTypes.insert(.indirect) }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.gesture, .scrollWheel]) { [weak self] event in
+            guard let self, let window = self.window, event.window === window else { return event }
+            if event.type == .scrollWheel { scrollWheel(with: event); return nil }
+            // Other kinds of touch have no position on a trackpad, and asking for one is an error.
+            let touches = event.touches(matching: .any, in: nil).filter { $0.type == .indirect }
+            guard !touches.isEmpty else { return event }
+            let down = touches.filter { !$0.phase.isDisjoint(with: .touching) }.map(\.normalizedPosition.x)
+            fingers = down.isEmpty ? nil : down.reduce(0, +) / CGFloat(down.count)
+            return event
+        }
+    }
+
+    /// Two fingers on a trackpad work like a drag, and the side of the trackpad they are on picks
+    /// brightness or volume. A mouse has no sides, so there the pointer picks.
     override func scrollWheel(with event: NSEvent) {
         guard event.momentumPhase.isEmpty else { return }
         // Follow the fingers whichever way the "natural scrolling" setting is.
         let natural: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
         let x = event.scrollingDeltaX * natural, up = -event.scrollingDeltaY * natural
-        let left = convert(event.locationInWindow, from: nil).x < bounds.midX
+        var left = convert(event.locationInWindow, from: nil).x < bounds.midX
+        // Lifting off isn't always reported, so an old position may be left over from before.
+        if let fingers, !event.phase.isEmpty, ProcessInfo.processInfo.systemUptime - touched < 0.5 { left = fingers < 0.5 }
         switch event.phase {
         case .began:
             swipe.start(left: left)

@@ -28,14 +28,13 @@ struct PlayerView: View {
             else if player.loading { ProgressView().controlSize(.large) }
             else if visible, app.scrub == nil { Transport().onHover { hover(.middle, $0) }.transition(.opacity) }
             Gauge(kind: .brightness, level: app.brightness.level, symbol: "sun.max.fill").frame(maxWidth: .infinity, alignment: .leading)
-            Gauge(kind: .volume, level: player.muted ? 0 : player.volume / 100, symbol: player.muted || player.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+            Gauge(kind: .volume, level: app.volume.muted ? 0 : app.volume.level, symbol: app.volume.silent ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .overlay(alignment: .top) {
             if visible { HStack {
                 Button("Back to library", systemImage: "xmark") { app.closePlayer() }.buttonStyle(GlassCircle(size: 36))
                 Spacer()
-                if player.error == nil { BrightnessControl(); VolumeControl() }
             }
             .padding(.leading, app.fullScreen ? 20 : 84).padding(.trailing, 20).padding(.top, 14)
             .onHover { hover(.top, $0) }.transition(.opacity) }
@@ -73,12 +72,11 @@ struct PlayerView: View {
             setTrafficLights(visible)
             if !visible { hovered = []; NSCursor.setHiddenUntilMouseMoves(true) }
         }
-        .background(PositionSaver())
         .animation(.easeOut(duration: 0.15), value: app.scrub == nil)
         .onChange(of: app.current, initial: true) { preview.open(app.library[app.current]?.url) }
         .onAppear { app.brightness.refresh(for: app.window?.screen) }
         .onChange(of: visible) { if visible { app.brightness.refresh(for: app.window?.screen) } }
-        .onDisappear { setTrafficLights(true); preview.open(nil) }
+        .onDisappear { setTrafficLights(true); player.liftSubtitles(false); preview.open(nil) }
     }
 
     private func hover(_ area: Area, _ inside: Bool) {
@@ -100,14 +98,6 @@ struct PlayerView: View {
     }
 }
 
-/// Saves the place every few seconds. Kept apart so the clock doesn't redraw the whole player.
-private struct PositionSaver: View {
-    @Environment(AppModel.self) private var app
-    var body: some View {
-        Color.clear.onChange(of: Int(app.player.time / 5)) { app.savePosition() }
-    }
-}
-
 private struct Transport: View {
     @Environment(AppModel.self) private var app
     var body: some View {
@@ -120,37 +110,6 @@ private struct Transport: View {
                 Button("Forward 10 seconds", systemImage: "goforward.10") { player.skip(10) }.buttonStyle(GlassCircle(size: 56))
             }
         }
-    }
-}
-
-private struct VolumeControl: View {
-    @Environment(AppModel.self) private var app
-    var body: some View {
-        @Bindable var player = app.player
-        let silent = player.muted || player.volume == 0
-        HStack(spacing: 8) {
-            Slider(value: $player.volume, in: 0...100) { editing in if editing { player.muted = false } }
-                .controlSize(.small).tint(.white).frame(width: 100).accessibilityLabel("Volume")
-            Button { player.muted.toggle() } label: {
-                Image(systemName: silent ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.system(size: 14)).frame(width: 24, height: 36).contentShape(.rect)
-            }
-            .buttonStyle(.plain).accessibilityLabel(player.muted ? "Unmute" : "Mute")
-        }
-        .padding(.leading, 16).padding(.trailing, 10).frame(height: 36)
-        .glassEffect(.regular, in: .capsule)
-    }
-}
-
-private struct BrightnessControl: View {
-    @Environment(AppModel.self) private var app
-    var body: some View {
-        HStack(spacing: 8) {
-            Slider(value: .init(get: { app.brightness.level }, set: { app.brightness.set($0) }), in: 0.05...1)
-                .controlSize(.small).tint(.white).frame(width: 100).accessibilityLabel("Brightness")
-            Image(systemName: "sun.max.fill").font(.system(size: 14)).frame(width: 24)
-        }
-        .padding(.leading, 16).padding(.trailing, 10).frame(height: 36)
-        .glassEffect(.regular, in: .capsule)
     }
 }
 
@@ -231,6 +190,9 @@ private struct TrackButtons: View {
             }
             Button(player.fills ? "Fit to screen" : "Zoom to fill", systemImage: player.fills ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward") { player.fills.toggle() }
                 .buttonStyle(GlassCircle(size: 40)).help(player.fills ? "Fit: show the whole picture (Z)" : "Zoom: fill the window (Z)")
+            if PictureInPicture.isAvailable {
+                Button("Picture in Picture", systemImage: "pip.enter") { app.float() }.buttonStyle(GlassCircle(size: 40)).help("Picture in Picture (P)")
+            }
             Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { app.toggleFullScreen() }.buttonStyle(GlassCircle(size: 40))
         }
     }

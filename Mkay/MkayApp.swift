@@ -54,7 +54,7 @@ private enum OldName {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) { AppModel.shared.open(urls) }
     func applicationDidBecomeActive(_ notification: Notification) { AppModel.shared.library.refresh() }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.shared.floating }
     func applicationWillTerminate(_ notification: Notification) { AppModel.shared.savePosition(); AppModel.shared.library.flush() }
     #if DEBUG
     func applicationDidFinishLaunching(_ notification: Notification) { SelfTest.start() }

@@ -21,17 +21,27 @@ final class PerfTest: NSObject, @unchecked Sendable {
     private var scroll: (view: NSScrollView, speed: CGFloat)?
 
     /// Called for every drawable the video layer hands out.
+    /// When macOS said each frame was done with. Rougher than the time shown, but it also comes when
+    /// that is missing, as can happen after Picture in Picture.
+    private var arrived: [Double] = []
+    private var arrivals: String {
+        let gaps = lock.withLock { zip(arrived.dropFirst(), arrived).map { ($0 - $1) * 1000 } }.sorted()
+        guard gaps.count > 10 else { return "" }
+        return String(format: " [handed over %d gap p50 %.1f p99 %.1f max %.1f]", gaps.count, gaps[gaps.count / 2], gaps[gaps.count * 99 / 100], gaps.last!)
+    }
+
     func track(_ drawable: CAMetalDrawable?) {
         guard recording, let drawable else { return }
         drawable.addPresentedHandler { [weak self] drawable in
             guard let self else { return }
-            self.lock.withLock { if drawable.presentedTime > 0 { self.shown.append(drawable.presentedTime); self.lastShown = drawable.presentedTime } else { self.unshown += 1 } }
+            let now = CACurrentMediaTime()
+            self.lock.withLock { self.arrived.append(now); if drawable.presentedTime > 0 { self.shown.append(drawable.presentedTime); self.lastShown = drawable.presentedTime } else { self.unshown += 1 } }
         }
     }
 
     @MainActor func begin(scrolling speed: CGFloat? = nil, watchMain: Bool = true) {
         let app = AppModel.shared
-        lock.withLock { shown = []; unshown = 0 }
+        lock.withLock { shown = []; arrived = []; unshown = 0 }
         ticks = []
         if let speed, let view = Self.scrollView(in: app.window?.contentView) { scroll = (view, speed) }
         // The link asks for 120 Hz, which itself can change how the display runs.
@@ -60,7 +70,7 @@ final class PerfTest: NSObject, @unchecked Sendable {
         }
         let window = AppModel.shared.window
         if fps > 0, gaps.count <= 2 { line += " NO FRAMES SHOWN" }
-        line += "  [shown \(times.count) not \(unshown) visible=\(window?.occlusionState.contains(.visible) == true) active=\(NSApp.isActive)]"
+        line += "  [shown \(times.count) not \(unshown) visible=\(window?.occlusionState.contains(.visible) == true) active=\(NSApp.isActive)]" + arrivals
         let delta = { (key: String) in Int((now[key] ?? 0) - (self.countersAt[key] ?? 0)) }
         line += "  drops vo \(delta("frame-drop-count")) dec \(delta("decoder-frame-drop-count")) late \(delta("vo-delayed-frame-count")) mistimed \(delta("mistimed-frame-count"))"
         let beats = zip(ticks.dropFirst(), ticks).map { ($0 - $1) * 1000 }

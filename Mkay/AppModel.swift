@@ -8,6 +8,7 @@ final class AppModel {
     let library = Library()
     let player = Player()
     let brightness = Brightness()
+    let volume: Volume
     private(set) var current: Video.ID?
     enum Page: Hashable { case home, library }
     var page = Page.home
@@ -22,17 +23,22 @@ final class AppModel {
     /// The level bar on screen just now.
     private(set) var gauge: Swipe.Kind?
 
-    @ObservationIgnored weak var window: NSWindow? { didSet { player.matchDisplay(of: window) } }
+    /// The video is in the system's floating window, and the library shows in ours.
+    private(set) var floating = false
+
+    @ObservationIgnored weak var window: NSWindow?
+    @ObservationIgnored let pip = PictureInPicture()
     @ObservationIgnored private var settle: Task<Void, Never>?
     @ObservationIgnored private var resumeAfterScrub = false
     @ObservationIgnored private var swiping: (kind: Swipe.Kind, from: Double)?
     @ObservationIgnored private var gaugeTimer: Task<Void, Never>?
 
     private init() {
+        volume = Volume { [player] in player.setGain($0) }
         for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didChangeScreenNotification,
                      NSApplication.didChangeScreenParametersNotification, .NSProcessInfoPowerStateDidChange] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [unowned self] _ in
-                MainActor.assumeIsolated { player.matchDisplay(of: window) }
+                MainActor.assumeIsolated { player.matchDisplay() }
             }
         }
         for (name, on) in [(NSWindow.willEnterFullScreenNotification, true), (NSWindow.willExitFullScreenNotification, false)] {
@@ -50,6 +56,11 @@ final class AppModel {
             touch()
         }
         player.view.onDoubleClick = { [unowned self] in toggleFullScreen() }
+        pip.onPlaying = { [unowned self] playing in
+            if playing == (player.paused || player.ended) { player.togglePause() }
+        }
+        pip.onSkip = { [unowned self] in player.skip($0) }
+        pip.onClose = { [unowned self] in floatingClosed(goingBack: $0) }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
             MainActor.assumeIsolated { handle(event) } ? nil : event
         }
@@ -58,6 +69,10 @@ final class AppModel {
     func touch() { activity += 1 }
 
     func play(_ video: Video) {
+        if floating {
+            pip.close()
+            if video.id == current { return }
+        }
         savePosition()
         guard FileManager.default.fileExists(atPath: video.path) else {
             lost = video
@@ -74,6 +89,39 @@ final class AppModel {
         savePosition()
         player.close()
         current = nil
+    }
+
+    // MARK: Picture in Picture
+
+    func float() {
+        guard PictureInPicture.isAvailable, current != nil, !floating, player.error == nil, !player.loading, player.aspect > 0 else { return }
+        endScrub()
+        player.view.floating = true
+        pip.open(player.view, aspect: player.aspect, playing: !player.paused && !player.ended, from: window)
+        floating = true
+    }
+
+    /// Keeps the floating window's play button right, and brings errors back where they can be read.
+    func updateFloating() {
+        guard floating else { return }
+        if player.error != nil { return pip.close() }
+        pip.setPlaying(!player.paused && !player.ended)
+    }
+
+    private func floatingClosed(goingBack: Bool) {
+        player.view.floating = false
+        player.view.removeFromSuperview()
+        floating = false
+        if goingBack {
+            if window?.isMiniaturized == true { window?.deminiaturize(nil) }
+            window?.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            touch()
+        } else {
+            closePlayer()
+            // Nothing of the app is left on screen, so finish as if its last window was closed.
+            if let window, !window.isVisible, !window.isMiniaturized, !NSApp.isHidden { NSApp.terminate(nil) }
+        }
     }
 
     func savePosition() {
@@ -132,11 +180,6 @@ final class AppModel {
         touch()
     }
 
-    func setVolume(_ value: Double) {
-        player.volume = min(100, max(0, value))
-        if player.volume > 0 { player.muted = false }
-    }
-
     private func swipe(_ swipe: Swipe) {
         guard player.error == nil, !player.loading else { return }
         switch swipe {
@@ -148,7 +191,7 @@ final class AppModel {
             case .brightness:
                 brightness.refresh(for: window?.screen)
                 swiping = (kind, brightness.level)
-            case .volume: swiping = (kind, player.muted ? 0 : player.volume / 100)
+            case .volume: swiping = (kind, volume.muted ? 0 : volume.level)
             }
             if kind != .seek { show(kind) }
         case .changed(let distance):
@@ -159,7 +202,7 @@ final class AppModel {
                 // All the way across is ten minutes at most, so long films stay easy to aim.
                 scrub(to: swiping.from + distance / size.width * min(1, 600 / player.duration))
             case .brightness: brightness.set(swiping.from + distance / (size.height * 0.6)); show(.brightness)
-            case .volume: setVolume((swiping.from + distance / (size.height * 0.6)) * 100); show(.volume)
+            case .volume: volume.set(swiping.from + distance / (size.height * 0.6)); show(.volume)
             }
         case .ended:
             if swiping?.kind == .seek { endScrub() }
@@ -180,21 +223,22 @@ final class AppModel {
 
     /// Player shortcuts. Returns true if the key was used.
     private func handle(_ event: NSEvent) -> Bool {
-        guard current != nil, event.window === window,
+        guard current != nil, !floating, event.window === window,
               event.modifierFlags.isDisjoint(with: [.command, .control, .option]) else { return false }
         switch event.keyCode {
         case 49: if !event.isARepeat { player.togglePause() }
         case 123: player.skip(-10)
         case 124: player.skip(10)
-        case 126: setVolume(player.volume + 5); show(.volume); return true
-        case 125: setVolume(player.volume - 5); show(.volume); return true
+        case 126: volume.set(volume.level + 0.05); show(.volume); return true
+        case 125: volume.set(volume.level - 0.05); show(.volume); return true
         case 53:
             if window?.styleMask.contains(.fullScreen) == true { toggleFullScreen() }
             else { closePlayer() }
         default:
             switch event.charactersIgnoringModifiers?.lowercased() {
-            case "m": player.muted.toggle()
+            case "m": volume.setMuted(!volume.muted); show(.volume); return true
             case "z": if !event.isARepeat { player.fills.toggle() }
+            case "p": if !event.isARepeat { float() }
             case "f": if !event.isARepeat { toggleFullScreen() }
             default: return false
             }

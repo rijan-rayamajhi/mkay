@@ -73,7 +73,7 @@ li p { color:var(--soft); font-size:16px }
 .last { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:clamp(28px,5vw,56px); display:grid; gap:16px; justify-items:start }
 .last > p { max-width:38em }
 footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); padding:28px 0 48px; font-size:14px; color:var(--soft); display:grid; gap:8px }
-@media (max-width:760px) { .install { grid-template-columns:1fr } nav a:not(:last-child) { display:none } }
+@media (max-width:760px) { .install { grid-template-columns:1fr } nav a:nth-child(-n+2) { display:none } }
 @media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
 </style>
 </head>
@@ -81,7 +81,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
 <div class="wrap">
   <header>
     <a class="brand" href="./"><img src="images/icon.png" width="32" height="32" alt="">Mkay</a>
-    <nav><a href="#gestures">Gestures</a><a href="#install">Install</a><a href="https://github.com/rijan-rayamajhi/mkay">GitHub</a></nav>
+    <nav><a href="#gestures">Gestures</a><a href="#install">Install</a><a href="changelog.html">What’s new</a><a href="https://github.com/rijan-rayamajhi/mkay">GitHub</a></nav>
   </header>
 
   <main>
@@ -118,11 +118,11 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
     <section id="gestures">
       <div class="lead">
         <h2>The whole picture is a control</h2>
-        <p class="soft">Drag on the video, or swipe with two fingers. The keyboard works too: space, arrows, F for full screen, Z to fill the screen.</p>
+        <p class="soft">Swipe with two fingers, or drag on the video with a mouse. The keyboard works too: space, arrows, F for full screen, Z to fill the screen.</p>
       </div>
       <div class="gestures">
-        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Brightness</h3><p>Up or down on the left half</p></div>
-        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Volume</h3><p>Up or down on the right half</p></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Brightness</h3><p>Up or down on the left of the trackpad</p></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/></svg><h3>Volume</h3><p>Up or down on the right of the trackpad</p></div>
         <div class="wide"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20h30M12 13l-7 7 7 7M28 13l7 7-7 7"/></svg><h3>Find your place</h3><p>Left or right, anywhere</p></div>
       </div>
     </section>
@@ -132,6 +132,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
         <div><h3>Plays what you have</h3><p>MKV, MP4, MOV, WebM and more, with H.264, HEVC, AV1 and HDR.</p></div>
         <div><h3>Moves smoothly</h3><p>Decodes on the Mac’s video hardware and shows frames in step with your display.</p></div>
         <div><h3>Subtitles and audio</h3><p>Switch between the tracks inside the file while you watch.</p></div>
+        <div><h3>Floats over your work</h3><p>Picture in Picture keeps the film in a small window above your other apps.</p></div>
         <div><h3>Keeps to itself</h3><p>No account, no ads and no tracking.</p></div>
       </div>
     </section>

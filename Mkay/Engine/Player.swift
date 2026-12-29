@@ -23,7 +23,6 @@ final class Player {
     private(set) var audioID: Int?
     private(set) var subtitleID: Int?
     private(set) var error: String?
-    var volume: Double { didSet { set("volume", String(volume)); UserDefaults.standard.set(volume, forKey: "volume") } }
     /// Zooms in until the black bars are gone, cropping the edges. Off shows the whole picture.
     var fills: Bool {
         didSet {
@@ -32,19 +31,17 @@ final class Player {
             UserDefaults.standard.set(fills, forKey: "fills")
         }
     }
-    var muted = false { didSet { set("mute", muted ? "yes" : "no") } }
 
     @ObservationIgnored let view = VideoView()
     @ObservationIgnored private nonisolated(unsafe) let mpv: OpaquePointer
     @ObservationIgnored private let events = DispatchQueue(label: "mkay.mpv.events")
     @ObservationIgnored private var awake: NSObjectProtocol?
     @ObservationIgnored private var active = false
-    @ObservationIgnored private var aspect = 0.0
+    private(set) var aspect = 0.0
     @ObservationIgnored private var nudged = false
     @ObservationIgnored private var resizing = false
 
     init() {
-        volume = UserDefaults.standard.object(forKey: "volume") as? Double ?? 80
         fills = UserDefaults.standard.bool(forKey: "fills")
         guard let handle = mpv_create() else { fatalError("mpv could not start") }
         mpv = handle
@@ -57,7 +54,7 @@ final class Player {
             "idle": "yes", "keep-open": "yes", "osd-level": "0", "reset-on-next-file": "aid,sid,video-aspect-override",
             "input-media-keys": "no", "input-default-bindings": "no",
             "sub-auto": "fuzzy", "subs-match-os-language": "yes", "subs-fallback": "yes",
-            "volume-max": "100", "volume": String(volume), "panscan": fills ? "1" : "0",
+            "volume-max": "100", "panscan": fills ? "1" : "0",
         ]
         for (name, value) in options where mpv_set_option_string(mpv, name, value) < 0 {
             NSLog("Mkay: mpv rejected option %@=%@", name, value)
@@ -76,6 +73,7 @@ final class Player {
         mpv_observe_property(mpv, 0, "hwdec-current", MPV_FORMAT_STRING)
         #endif
         view.onResize = { [unowned self] in resized() }
+        view.onWindowChange = { [unowned self] in matchDisplay() }
         mpv_set_wakeup_callback(mpv, { context in
             let player = Unmanaged<Player>.fromOpaque(context!).takeUnretainedValue()
             player.events.async { player.drain() }
@@ -87,9 +85,12 @@ final class Player {
     /// Shows frames in step with the screen's refresh. Timed by the audio clock alone, up to half of
     /// all frames landed one refresh early or late, which looks like stutter. When the window
     /// can't be seen, or in Low Power Mode, the audio clock is the safer and cheaper choice.
-    func matchDisplay(of window: NSWindow?) {
-        let rate = window?.screen?.maximumFramesPerSecond ?? 0
-        let locked = rate > 0 && window?.occlusionState.contains(.visible) == true && !ProcessInfo.processInfo.isLowPowerModeEnabled
+    func matchDisplay() {
+        let window = view.window
+        let rate = (window?.screen ?? NSScreen.main)?.maximumFramesPerSecond ?? 0
+        // The system shows a floating video itself, so our own window for it always counts as hidden.
+        let seen = window?.occlusionState.contains(.visible) == true || view.floating
+        let locked = rate > 0 && seen && !ProcessInfo.processInfo.isLowPowerModeEnabled
         if locked { set("override-display-fps", String(rate)) }
         set("video-sync", locked ? "display-resample" : "audio")
     }
@@ -111,6 +112,9 @@ final class Player {
     func togglePause() {
         if ended { seek(to: 0); set("pause", "no") } else { setPaused(!paused) }
     }
+
+    /// The player's own loudness, from 0 to 1, on top of the Mac's volume.
+    func setGain(_ value: Double) { set("volume", String(value * 100)) }
 
     func setPaused(_ value: Bool) { paused = value; set("pause", value ? "yes" : "no") }
 
