@@ -7,11 +7,16 @@ final class AppModel {
 
     let library = Library()
     let player = Player()
+    let web = Browser()
     let brightness = Brightness()
     let volume: Volume
     private(set) var current: Video.ID?
-    enum Page: Hashable { case home, library }
-    var page = Page.home
+    enum Page: Hashable { case videos, internet }
+    var page = Page.videos
+    /// The bar at the bottom shrinks while scrolling down.
+    var small = false
+    /// There is nothing above to scroll back to, so the bar stays whole.
+    @ObservationIgnored var atTop = true
     private(set) var fullScreen = false
     /// A video whose file is gone, waiting for "Locate" or "Remove".
     var lost: Video?
@@ -26,7 +31,7 @@ final class AppModel {
     /// The video is in the system's floating window, and the library shows in ours.
     private(set) var floating = false
 
-    @ObservationIgnored weak var window: NSWindow?
+    @ObservationIgnored weak var window: NSWindow? { didSet { web.window = window } }
     @ObservationIgnored let pip = PictureInPicture()
     @ObservationIgnored private var settle: Task<Void, Never>?
     @ObservationIgnored private var resumeAfterScrub = false
@@ -42,8 +47,9 @@ final class AppModel {
             }
         }
         for (name, on) in [(NSWindow.willEnterFullScreenNotification, true), (NSWindow.willExitFullScreenNotification, false)] {
-            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [unowned self] _ in
-                MainActor.assumeIsolated { fullScreen = on }
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [unowned self] note in
+                let changed = note.object as? NSWindow // a website's full screen video has a window of its own
+                MainActor.assumeIsolated { if changed === window { fullScreen = on } }
             }
         }
         player.view.onClick = { [unowned self] in
@@ -61,12 +67,23 @@ final class AppModel {
         }
         pip.onSkip = { [unowned self] in player.skip($0) }
         pip.onClose = { [unowned self] in floatingClosed(goingBack: $0) }
+        NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [unowned self] event in
+            MainActor.assumeIsolated { scrolled(event) }
+            return event
+        }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
             MainActor.assumeIsolated { handle(event) } ? nil : event
         }
     }
 
     func touch() { activity += 1 }
+
+    private func scrolled(_ event: NSEvent) {
+        guard current == nil || floating, !(page == .internet && web.panel), event.window === window,
+              abs(event.scrollingDeltaY) > max(2, abs(event.scrollingDeltaX)) else { return }
+        let down = event.scrollingDeltaY < 0 && (web.current != nil || !atTop)
+        if small != down { small = down; web.wake() }
+    }
 
     func play(_ video: Video) {
         if floating {
@@ -79,6 +96,7 @@ final class AppModel {
             library.refresh()
             return
         }
+        web.select(nil)
         library.markPlayed(video.id)
         current = video.id
         player.open(video.url, at: video.position)
@@ -130,7 +148,37 @@ final class AppModel {
     }
 
     func open(_ urls: [URL]) {
+        if let link = urls.first(where: Browser.isWeb) { return openSite(link) }
         if let video = library.add(urls) { play(video) }
+    }
+
+    // MARK: Web
+
+    func openSite(_ url: URL) {
+        showInternet()
+        web.open(url)
+    }
+
+    /// Asks for a link: in the island when a site is showing, or else on the Internet page.
+    func askForLink() {
+        if page == .internet, web.current != nil { web.showPanel() } else { showInternet() }
+    }
+
+    func showVideos() {
+        web.select(nil)
+        page = .videos
+    }
+
+    private func showInternet() {
+        if current != nil, !floating { closePlayer() }
+        page = .internet
+    }
+
+    /// The red, yellow and green buttons.
+    func showWindowButtons(_ shown: Bool) {
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window?.standardWindowButton(button)?.animator().alphaValue = shown ? 1 : 0
+        }
     }
 
     func chooseVideos() {
@@ -223,6 +271,10 @@ final class AppModel {
 
     /// Player shortcuts. Returns true if the key was used.
     private func handle(_ event: NSEvent) -> Bool {
+        if event.keyCode == 53, web.panel, page == .internet, event.window === window, window?.attachedSheet == nil {
+            web.panel = false
+            return true
+        }
         guard current != nil, !floating, event.window === window,
               event.modifierFlags.isDisjoint(with: [.command, .control, .option]) else { return false }
         switch event.keyCode {

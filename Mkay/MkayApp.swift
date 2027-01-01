@@ -22,6 +22,26 @@ struct MkayApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Add Videos…") { app.chooseVideos() }.keyboardShortcut("o")
+                Button("Open Link…") { app.askForLink() }.keyboardShortcut("t")
+                Button("Edit Link…") { app.web.showPanel(editing: true) }.keyboardShortcut("l").disabled(app.web.current == nil)
+                Button(app.web.current == nil ? "Close Window" : "Close Site") {
+                    if let site = app.web.current { app.web.close(site) } else { NSApp.keyWindow?.performClose(nil) }
+                }
+                .keyboardShortcut("w")
+            }
+            CommandMenu("Site") {
+                Group {
+                    Button("Reload") { app.web.current?.view.reload() }.keyboardShortcut("r")
+                    Button("Back") { app.web.current?.view.goBack() }.keyboardShortcut("[")
+                    Button("Forward") { app.web.current?.view.goForward() }.keyboardShortcut("]")
+                    Button("Next Open Site") { app.web.selectNext() }.keyboardShortcut(.tab, modifiers: .control)
+                    Button("Back to Videos") { app.showVideos() }.keyboardShortcut("h", modifiers: [.command, .shift])
+                }
+                .disabled(app.web.current == nil)
+                if Browser.worksInSafari {
+                    Divider()
+                    Button("Use the Blocker in Safari…") { app.web.showSafariSettings() }
+                }
             }
             CommandGroup(replacing: .help) {
                 Link("Mkay on GitHub", destination: URL(string: "https://github.com/rijan-rayamajhi/mkay")!)

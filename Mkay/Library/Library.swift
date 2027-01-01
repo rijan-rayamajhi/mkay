@@ -16,12 +16,17 @@ final class Library {
     nonisolated static let extensions = ["mkv", "mp4", "m4v", "mov", "avi", "webm", "ts", "m2ts", "mts", "wmv", "flv", "mpg", "mpeg", "ogv", "3gp", "vob"]
     static let types = [UTType.movie] + extensions.compactMap { UTType(filenameExtension: $0) }
 
-    init() {
-        var base = URL.applicationSupportDirectory.appending(path: "Mkay")
+    static let usualHome = URL.applicationSupportDirectory.appending(path: "Mkay")
+    /// Where everything Mkay remembers is kept.
+    static let home: URL = {
         #if DEBUG
-        if let test = ProcessInfo.processInfo.environment["MKAY_HOME"] { base = URL(filePath: test) }
+        if let test = ProcessInfo.processInfo.environment["MKAY_HOME"] { return URL(filePath: test) }
         #endif
-        folder = base
+        return usualHome
+    }()
+
+    init() {
+        folder = Self.home
         try? FileManager.default.createDirectory(at: folder.appending(path: "Frames"), withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: file) {
             do { videos = try JSONDecoder().decode([Video].self, from: data) }

@@ -33,7 +33,7 @@ struct PlayerView: View {
         }
         .overlay(alignment: .top) {
             if visible { HStack {
-                Button("Back to library", systemImage: "xmark") { app.closePlayer() }.buttonStyle(GlassCircle(size: 36))
+                Button("Back to Videos", systemImage: "xmark") { app.closePlayer() }.buttonStyle(GlassCircle(size: 36))
                 Spacer()
             }
             .padding(.leading, app.fullScreen ? 20 : 84).padding(.trailing, 20).padding(.top, 14)
@@ -69,31 +69,25 @@ struct PlayerView: View {
         }
         .onChange(of: visible, initial: true) {
             player.liftSubtitles(visible)
-            setTrafficLights(visible)
+            app.showWindowButtons(visible)
             if !visible { hovered = []; NSCursor.setHiddenUntilMouseMoves(true) }
         }
         .animation(.easeOut(duration: 0.15), value: app.scrub == nil)
         .onChange(of: app.current, initial: true) { preview.open(app.library[app.current]?.url) }
         .onAppear { app.brightness.refresh(for: app.window?.screen) }
         .onChange(of: visible) { if visible { app.brightness.refresh(for: app.window?.screen) } }
-        .onDisappear { setTrafficLights(true); player.liftSubtitles(false); preview.open(nil) }
+        .onDisappear { app.showWindowButtons(true); player.liftSubtitles(false); preview.open(nil) }
     }
 
     private func hover(_ area: Area, _ inside: Bool) {
         if inside { hovered.insert(area) } else { hovered.remove(area) }
     }
 
-    private func setTrafficLights(_ shown: Bool) {
-        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-            app.window?.standardWindowButton(button)?.animator().alphaValue = shown ? 1 : 0
-        }
-    }
-
     private func failure(_ message: String) -> some View {
         VStack(spacing: 10) {
             Text("This Video Can't Be Played").font(.system(size: 26, weight: .bold))
             Text(message).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
-            Button("Back to Library") { app.closePlayer() }.buttonStyle(PlayButtonStyle()).padding(.top, 10)
+            Button("Back to Videos") { app.closePlayer() }.buttonStyle(PlayButtonStyle()).padding(.top, 10)
         }
     }
 }

@@ -1,51 +1,62 @@
 import SwiftUI
 
-struct HomePage: View {
+/// The person's own videos: the one to carry on with, the unfinished ones, then all of them.
+struct VideosPage: View {
     @Environment(AppModel.self) private var app
+    @State private var pastHero = false
 
     var body: some View {
         let library = app.library
-        GeometryReader { area in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 34) {
-                    if let hero = library.featured {
-                        Hero(video: hero).frame(height: max(380, area.size.height * 0.7))
+        if let hero = library.featured {
+            GeometryReader { area in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 34) {
                         let unfinished = library.unfinished.filter { $0.id != hero.id }
+                        // Leaves room for the next row to show above the bar.
+                        Hero(video: hero).frame(height: max(340, area.size.height - 290))
                         if !unfinished.isEmpty {
                             Row(title: "Continue Watching") { ForEach(unfinished) { WideCard(video: $0).frame(width: 290) } }
                         }
-                        if library.videos.count > 1 {
-                            Row(title: "Recently Added", open: { app.page = .library }) {
-                                ForEach(library.videos.prefix(20)) { PosterCard(video: $0).frame(width: 172) }
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("All Videos").font(.system(size: 19, weight: .bold)).accessibilityAddTraits(.isHeader)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 220), spacing: 22)], alignment: .leading, spacing: 26) {
+                                ForEach(library.videos) { PosterCard(video: $0) }
                             }
                         }
+                        .padding(.horizontal, 32)
                     }
+                    .padding(.bottom, 100)
                 }
-                .padding(.bottom, 40)
+                .ignoresSafeArea(edges: .top)
+                .modifier(WatchesTop())
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > max(340, area.size.height - 290) - 190 } action: { _, past in pastHero = past }
             }
             .ignoresSafeArea(edges: .top)
-        }
-        .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .top) {
+                // Keeps the window buttons clear of what scrolls under them.
+                LinearGradient(colors: [.backdrop, .backdrop.opacity(0.9), .backdrop.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 64).opacity(pastHero ? 1 : 0).animation(.easeOut(duration: 0.2), value: pastHero)
+                    .ignoresSafeArea(edges: .top).allowsHitTesting(false)
+            }
+            .overlay(alignment: .bottom) {
+                // Posters fade out as they scroll under the bar.
+                LinearGradient(colors: [.backdrop.opacity(0), .backdrop.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 96).allowsHitTesting(false)
+            }
+        } else { EmptyPage() }
     }
 }
 
-struct LibraryPage: View {
+/// Tells the bar when a page is at its top.
+struct WatchesTop: ViewModifier {
     @Environment(AppModel.self) private var app
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Library").font(.system(size: 32, weight: .bold))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 220), spacing: 22)], alignment: .leading, spacing: 26) {
-                    ForEach(app.library.videos) { PosterCard(video: $0) }
-                }
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 8 } action: { _, top in
+                app.atTop = top
+                if top { app.small = false }
             }
-            .padding(.horizontal, 32).padding(.top, 78).padding(.bottom, 40)
-        }
-        .overlay(alignment: .top) {
-            // Posters fade out as they scroll under the tab bar.
-            LinearGradient(colors: [.backdrop, .backdrop.opacity(0)], startPoint: .init(x: 0.5, y: 0.35), endPoint: .bottom)
-                .frame(height: 84).allowsHitTesting(false)
-        }
+            .onAppear { app.atTop = true }
     }
 }
 
@@ -59,22 +70,17 @@ struct EmptyPage: View {
         } actions: {
             Button("Add Videos") { app.chooseVideos() }.buttonStyle(PlayButtonStyle()).padding(.top, 6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 private struct Row<Content: View>: View {
     let title: String
-    var open: (() -> Void)?
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 5) {
-                Text(title).font(.system(size: 19, weight: .bold))
-                if open != nil { Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(.secondary) }
-            }
-            .contentShape(.rect).onTapGesture { open?() }
-            .accessibilityAddTraits(open == nil ? .isHeader : .isButton).padding(.horizontal, 32)
+            Text(title).font(.system(size: 19, weight: .bold)).accessibilityAddTraits(.isHeader).padding(.horizontal, 32)
             ScrollView(.horizontal) {
                 // Padding leaves room for a lifted card and its shadow.
                 LazyHStack(spacing: 18) { content }.padding(.horizontal, 32).padding(.vertical, 14)
@@ -142,6 +148,35 @@ private struct WideCard: View {
         }
         .buttonStyle(.plain)
         .modifier(CardExtras(video: video, hover: $hover, corner: .bottomTrailing))
+    }
+}
+
+/// A saved website, with the last picture of its page.
+struct SiteCard: View {
+    @Environment(AppModel.self) private var app
+    let site: SavedSite
+    @State private var hover = false
+
+    var body: some View {
+        Button { app.openSite(site.url) } label: {
+            LinearGradient(colors: [Color(white: 0.27), Color(white: 0.15)], startPoint: .top, endPoint: .bottom)
+                .overlay(alignment: .top) { if let picture = app.web.pictures[site.id] { Image(nsImage: picture).resizable().scaledToFill() } }
+                .overlay { LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .bottom, endPoint: .init(x: 0.5, y: 0.35)) }
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .overlay(alignment: .topLeading) { SiteIcon(url: site.url, size: 36).shadow(color: .black.opacity(0.35), radius: 5, y: 1).padding(12) }
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(site.name).font(.system(size: 16, weight: .bold)).lineLimit(1)
+                        Text(shortHost(site.url)).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    }
+                    .padding(.horizontal, 14).padding(.bottom, 12)
+                }
+                .modifier(Lift(on: hover))
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(site.url.absoluteString)
+        .contextMenu { Button("Remove from Saved", systemImage: "minus.circle") { app.web.remove(site) } }
     }
 }
 

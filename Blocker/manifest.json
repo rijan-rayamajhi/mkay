@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Mkay Blocker",
+  "version": "2.0",
+  "description": "Blocks ads, and asks before a page sends you to another website.",
+  "icons": { "48": "icon-48.png", "128": "icon-128.png", "512": "icon-512.png" },
+  "permissions": ["storage", "tabs", "declarativeNetRequest", "scripting", "nativeMessaging"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_icon": "icon-48.png" },
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "adnetworks", "enabled": true, "path": "rules.json" }]
+  },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["guard.js"], "run_at": "document_start",
+      "all_frames": true, "match_about_blank": true, "match_origin_as_fallback": true, "world": "MAIN" },
+    { "matches": ["<all_urls>"], "js": ["bridge.js"], "run_at": "document_start",
+      "all_frames": true, "match_about_blank": true, "match_origin_as_fallback": true }
+  ]
+}

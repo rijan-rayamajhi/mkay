@@ -1,6 +1,6 @@
 # Contributing to Mkay
 
-Thanks for helping. Mkay does two things: it keeps your videos and it plays them. Changes that make those better are the ones most likely to be merged. For anything large, please open an issue first so nobody's work is wasted.
+Thanks for helping. Mkay does two things: it plays your videos, and it opens websites without their ads. Changes that make those better are the ones most likely to be merged. For anything large, please open an issue first so nobody's work is wasted.
 
 ## Reporting a bug
 
@@ -21,6 +21,8 @@ Two things to know in the player code:
 - Use the `MPVKit` product, never `MPVKit-GPL`. The GPL version would change the license of the whole app.
 
 ## Scripted checks
+
+`Tests/run.sh` checks the blocker against ad tricks and normal links. Run it after changing anything in `Blocker`.
 
 Debug builds can drive themselves, without screen recording permission:
 

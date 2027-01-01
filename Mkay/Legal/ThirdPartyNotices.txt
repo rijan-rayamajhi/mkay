@@ -13,6 +13,14 @@ one, sign the app again: codesign --force --deep --sign - Mkay.app
 You may also reverse engineer the app to debug such changes. Or rebuild the whole app
 from https://github.com/rijan-rayamajhi/mkay
 
+AD FILTERS
+The files ad-hosts.json, rules.json, site-hide.json and hide.css inside
+"Mkay Blocker.appex" are made from EasyList, (c) The EasyList authors,
+https://easylist.to. They were converted to another format and shortened by
+Tools/update-filters.py. EasyList is used here, and these files are shared,
+under the Creative Commons Attribution-ShareAlike 3.0 license:
+https://creativecommons.org/licenses/by-sa/3.0/
+
 SOURCE CODE
 
   MPVKit 1.1.1 (build scripts and patches)   https://github.com/mpvkit/MPVKit/tree/1.1.1

@@ -2,6 +2,32 @@
 
 Every change people can notice is listed here, newest first. The [What's new page](https://rijan-rayamajhi.github.io/mkay/changelog.html) is made from this file.
 
+## 1.3.0 (2027-01-01)
+
+### Added
+
+- Internet, a new tab. Paste a link and the site fills the window, with ads and redirects blocked.
+- One glass pill holds the controls for a site. It shrinks while you scroll, fades when the pointer is still, and can be dragged to the top.
+- Mkay asks before a site sends you somewhere else, and can remember your answer. Redirects to known ad networks are always stopped.
+- Saved sites, on the Internet tab. ⌘T opens a link from anywhere.
+
+### Changed
+
+- One glass bar at the bottom replaces the tabs at the top. It shrinks while you scroll down, and turns into a site's controls when you open one.
+- Home is now called Videos and shows all of your videos, so the separate Library page is gone.
+- The + button sits beside the bar.
+- The bar is plain system glass. It follows the glass setting of your Mac and turns light over light websites.
+- The tab highlight is a drop of glass that lifts, stretches and can be dragged.
+
+### Fixed
+
+- Upright phone videos showed the wrong quality, such as 1080p for a 720p video.
+
+### Known issues
+
+- Some ads get through, such as video ads inside YouTube.
+- Mkay can also add its blocker to Safari, but only when you build it yourself with an Apple developer certificate. Safari doesn't accept it from the download.
+
 ## 1.2.0 (2026-12-29)
 
 ### Added

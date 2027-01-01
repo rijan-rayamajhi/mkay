@@ -7,7 +7,8 @@ struct RootView: View {
     var body: some View {
         @Bindable var app = app
         ZStack {
-            if app.current != nil, !app.floating { PlayerView().ignoresSafeArea() } else { browser }
+            if app.current != nil, !app.floating { PlayerView().ignoresSafeArea() }
+            else { MainPages() }
             if dropping {
                 Label("Drop to add", systemImage: "plus").font(.system(size: 22, weight: .semibold))
                     .padding(.horizontal, 30).frame(height: 64).glassEffect(.regular, in: .capsule)
@@ -20,7 +21,7 @@ struct RootView: View {
         .onChange(of: app.player.paused) { app.updateFloating() }
         .onChange(of: app.player.ended) { app.updateFloating() }
         .onChange(of: app.player.error) { app.updateFloating() }
-        .dropDestination(for: URL.self) { urls, _ in app.library.add(urls) != nil } isTargeted: { dropping = $0 }
+        .dropDestination(for: URL.self) { urls, _ in drop(urls) } isTargeted: { dropping = $0 }
         .alert("“\(app.lost?.title ?? "")” Can't Be Found", isPresented: .init(get: { app.lost != nil }, set: { if !$0 { app.lost = nil } }), presenting: app.lost) { video in
             Button("Locate…") { app.locate(video) }
             Button("Remove from Library", role: .destructive) { app.library.remove(video.id) }
@@ -28,55 +29,14 @@ struct RootView: View {
         } message: { _ in
             Text("The file was moved or deleted, or its drive isn't connected.")
         }
+        .alert("Something Went Wrong", isPresented: .init(get: { app.web.problem != nil }, set: { if !$0 { app.web.problem = nil } })) {
+            Button("OK") {}
+        } message: { Text(app.web.problem ?? "") }
     }
 
-    private var browser: some View {
-        Group {
-            if app.library.videos.isEmpty { EmptyPage() }
-            else if app.page == .home { HomePage() }
-            else { LibraryPage() }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.backdrop)
-        .overlay(alignment: .top) {
-            if !app.library.videos.isEmpty {
-                ZStack {
-                    TabBar()
-                    Button("Add videos", systemImage: "plus") { app.chooseVideos() }
-                        .buttonStyle(GlassCircle(size: 40)).help("Add videos")
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                .padding(.horizontal, 20).padding(.top, 14)
-            }
-        }
-        .ignoresSafeArea()
-    }
-}
-
-/// Home and Library, floating over the artwork. The highlight slides between them.
-private struct TabBar: View {
-    @Environment(AppModel.self) private var app
-    @Namespace private var space
-
-    var body: some View {
-        HStack(spacing: 2) {
-            tab("Home", "house.fill", .home)
-            tab("Library", "rectangle.stack.fill", .library)
-        }
-        .padding(4).glassEffect(.regular, in: .capsule)
-        .animation(.spring(duration: 0.35, bounce: 0.2), value: app.page)
-    }
-
-    private func tab(_ name: String, _ symbol: String, _ page: AppModel.Page) -> some View {
-        let on = app.page == page
-        return Button { app.page = page } label: {
-            Label(name, systemImage: symbol).font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(on ? 1 : 0.7))
-                .padding(.horizontal, 18).frame(height: 32)
-                .background { if on { Capsule().fill(.white.opacity(0.22)).matchedGeometryEffect(id: "tab", in: space) } }
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+    private func drop(_ urls: [URL]) -> Bool {
+        if let link = urls.first(where: Browser.isWeb) { app.openSite(link); return true }
+        return app.library.add(urls) != nil
     }
 }
 

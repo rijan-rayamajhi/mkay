@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mkay: an MKV player for Mac</title>
-<meta name="description" content="A free, open source Mac app that plays MKV and other videos. Native, private, and built around a glass bubble you drag to find your place.">
+<meta name="description" content="A free, open source Mac app that plays MKV and other videos, and opens websites without the ads. Native, private, and nothing to set up.">
 <link rel="canonical" href="https://rijan-rayamajhi.github.io/mkay/">
 <meta property="og:title" content="Mkay: an MKV player for Mac">
-<meta property="og:description" content="Free and open source. Add your videos, play them, that's it.">
+<meta property="og:description" content="Free and open source. Plays your videos, and opens websites without the ads.">
 <meta property="og:image" content="https://rijan-rayamajhi.github.io/mkay/images/player.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,6 +56,7 @@ nav a { color:var(--soft); text-decoration:none } nav a:hover { color:var(--text
 
 section { padding:clamp(64px,9vw,112px) 0 0 }
 .lead { display:grid; gap:12px; max-width:38em; margin-bottom:32px }
+.note { font-size:15px; margin-top:14px }
 .shot { border-radius:16px; border:1px solid var(--line) }
 .gestures { display:grid; grid-template-columns:1fr 1fr; border-radius:16px; overflow:hidden; border:1px solid var(--line); position:relative; background:#000 url(images/film/20.jpg) center/cover }
 .gestures > div { background:#0b0c0fb8; padding:clamp(28px,5vw,56px) clamp(16px,4vw,44px); display:grid; gap:8px; justify-items:center; align-content:start; text-align:center }
@@ -73,7 +74,7 @@ li p { color:var(--soft); font-size:16px }
 .last { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:clamp(28px,5vw,56px); display:grid; gap:16px; justify-items:start }
 .last > p { max-width:38em }
 footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); padding:28px 0 48px; font-size:14px; color:var(--soft); display:grid; gap:8px }
-@media (max-width:760px) { .install { grid-template-columns:1fr } nav a:nth-child(-n+2) { display:none } }
+@media (max-width:760px) { .install { grid-template-columns:1fr } nav a:nth-child(-n+3) { display:none } }
 @media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
 </style>
 </head>
@@ -81,13 +82,13 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
 <div class="wrap">
   <header>
     <a class="brand" href="./"><img src="images/icon.png" width="32" height="32" alt="">Mkay</a>
-    <nav><a href="#gestures">Gestures</a><a href="#install">Install</a><a href="changelog.html">What’s new</a><a href="https://github.com/rijan-rayamajhi/mkay">GitHub</a></nav>
+    <nav><a href="#internet">Internet</a><a href="#gestures">Gestures</a><a href="#install">Install</a><a href="changelog.html">What’s new</a><a href="https://github.com/rijan-rayamajhi/mkay">GitHub</a></nav>
   </header>
 
   <main>
     <div class="intro">
       <h1>MKV? Mkay.</h1>
-      <p class="soft">A Mac player for the files QuickTime won’t open, with a library, a glass playhead and nothing to set up. Add your videos and press play.</p>
+      <p class="soft">A Mac player for the files QuickTime won’t open, with a glass playhead and nothing to set up. It opens websites too, without the ads.</p>
       <div class="get">
         <a class="button" href="https://github.com/rijan-rayamajhi/mkay/releases/latest/download/Mkay.dmg">Download for Mac</a>
         <small>Free and open source. Needs Apple silicon and macOS 26.</small>
@@ -112,7 +113,16 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
         <h2>Pick up where you left off</h2>
         <p class="soft">Mkay takes each poster from the video itself and remembers your place in every one. Your files stay where they are and are never changed.</p>
       </div>
-      <img class="shot" src="images/home.jpg" width="1920" height="1200" loading="lazy" alt="Mkay’s home page: a large film still with a Resume button, and a Continue Watching row below">
+      <img class="shot" src="images/home.jpg" width="1920" height="1200" loading="lazy" alt="Mkay’s Videos tab: a large film still with a Resume button, a Continue Watching row, and a glass bar at the bottom">
+    </section>
+
+    <section id="internet">
+      <div class="lead">
+        <h2>Websites, without the ads</h2>
+        <p class="soft">Paste a link and the site fills the window. Ads are blocked, and when a button tries to send you to another website, Mkay asks you first.</p>
+      </div>
+      <img class="shot" src="images/internet.jpg" width="1920" height="1200" loading="lazy" alt="A website filling Mkay’s window, with a small glass bar of controls at the bottom">
+      <p class="soft note">Some ads still get through, such as video ads inside YouTube.</p>
     </section>
 
     <section id="gestures">
@@ -133,7 +143,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
         <div><h3>Moves smoothly</h3><p>Decodes on the Mac’s video hardware and shows frames in step with your display.</p></div>
         <div><h3>Subtitles and audio</h3><p>Switch between the tracks inside the file while you watch.</p></div>
         <div><h3>Floats over your work</h3><p>Picture in Picture keeps the film in a small window above your other apps.</p></div>
-        <div><h3>Keeps to itself</h3><p>No account, no ads and no tracking.</p></div>
+        <div><h3>Keeps to itself</h3><p>No account and no tracking. Your videos and saved sites stay on your Mac.</p></div>
       </div>
     </section>
 
@@ -159,8 +169,8 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
   </main>
 
   <footer>
-    <p>Film stills: Tears of Steel, Big Buck Bunny, Sintel and Caminandes, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY</a>.</p>
-    <p>Mkay includes mpv, FFmpeg and other libraries under <a href="https://github.com/rijan-rayamajhi/mkay/blob/main/Mkay/Legal/ThirdPartyNotices.txt">their own licenses</a>.</p>
+    <p>Film stills: Tears of Steel, Big Buck Bunny, Elephants Dream and Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY</a>. Article shown: <a href="https://en.wikipedia.org/wiki/Big_Buck_Bunny">Big Buck Bunny</a> on Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    <p>Mkay includes mpv, FFmpeg and other libraries under <a href="https://github.com/rijan-rayamajhi/mkay/blob/main/Mkay/Legal/ThirdPartyNotices.txt">their own licenses</a>. Its ad filters come from <a href="https://easylist.to">EasyList</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
   </footer>
 </div>
 <script>

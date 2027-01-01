@@ -46,3 +46,30 @@ struct GlassCircle: ButtonStyle {
             .glassEffect(.regular.interactive(), in: .circle)
     }
 }
+
+/// Borderless button inside the glass, with a soft highlight under the pointer.
+struct GlassButton: ButtonStyle {
+    var size: CGFloat = 40
+    var symbol: CGFloat?
+    @Environment(\.isEnabled) private var enabled
+    @State private var hover = false
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.labelStyle(.iconOnly).font(.system(size: symbol ?? size * 0.4, weight: .semibold))
+            .foregroundStyle(Color.primary.opacity(enabled ? 0.9 : 0.3))
+            .frame(width: size, height: size)
+            .background(Color.primary.opacity(configuration.isPressed ? 0.22 : hover && enabled ? 0.13 : 0), in: .circle)
+            .contentShape(.circle).onHover { hover = $0 }
+    }
+}
+
+/// The two big buttons of a question.
+struct AnswerButton: ButtonStyle {
+    let main: Bool
+    @Environment(\.colorScheme) private var scheme
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: 15, weight: .semibold)).foregroundStyle(main ? (scheme == .dark ? .black : .white) : .primary)
+            .frame(maxWidth: .infinity).frame(height: 46)
+            .background(Color.primary.opacity(main ? 1 : 0.16), in: .capsule).contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}

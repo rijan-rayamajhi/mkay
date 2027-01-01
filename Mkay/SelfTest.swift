@@ -75,7 +75,25 @@ enum SelfTest {
             for track in player.tracks { print("  track", track.id, track.isAudio ? "audio" : "sub", track.label) }
         case "library":
             for v in app.library.videos { print("LIB \(v.title) | \(Video.length(v.duration)) \(v.quality ?? "-") | pos=\(String(format: "%.1f", v.position)) \(v.state) frame=\(v.hasFrame) missing=\(app.library.missing.contains(v.id))") }
-        case "page": app.page = value == "library" ? .library : .home
+        case "page": app.page = value == "internet" ? .internet : .videos
+        case "site": app.openSite(URL(string: value)!)
+        case "panel": app.web.showPanel()
+        case "save": if let tab = app.web.current { app.web.toggleSaved(tab) }
+        case "shield": app.web.showBlockerSettings()
+        case "safari": // "ask" only asks, anything else is the button
+            if value == "ask" { print("SAFARI", await Browser.safariSettingsError().map { "\($0.domain) \($0.code)" } ?? "opened") } else { app.web.showSafariSettings() }
+        case "small": app.small = value == "on"
+        case "wake": app.web.wake()
+        case "answer": app.web.current?.answer(visit: value == "visit", remember: false)
+        case "js": print("JS", (try? await app.web.current?.view.evaluateJavaScript(value)).map { "\($0 ?? "nil")" } ?? "failed")
+        case "crash": // ends the process of the open site, as a crash would
+            if let id = app.web.current?.view.value(forKey: "_webProcessIdentifier") as? Int32, id > 1 { kill(id, SIGKILL) }
+        case "closeall": app.web.tabs.forEach(app.web.close)
+        case "web": print("WEB \(value) | page=\(app.page) site=\(app.web.current?.url?.absoluteString ?? "-") title=\(app.web.current?.title ?? "-") open=\(app.web.tabs.count) saved=\(app.web.saved.count) pictures=\(app.web.pictures.count) panel=\(app.web.panel) small=\(app.small) atTop=\(app.atTop) ask=\(app.web.current?.question?.url.absoluteString ?? "-") icon=\(SiteIcons.shared.image(for: app.web.current?.url) != nil) top=\(UserDefaults.standard.bool(forKey: "islandOnTop")) full=\(app.fullScreen) lights=\(app.window?.standardWindowButton(.closeButton)?.alphaValue ?? -1) problem=\(app.web.problem ?? "-")")
+        case "fullscreen": app.toggleFullScreen()
+        case "command": // a menu shortcut, such as "command w"
+            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: app.window!.windowNumber, context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: 0)!
+            print("COMMAND", value, NSApp.mainMenu?.performKeyEquivalent(with: event) ?? false)
         case "menu": // lists the menu that opens next, and picks the named item
             NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { note in
                 guard let menu = note.object as? NSMenu, menu !== NSApp.mainMenu else { return }
@@ -95,6 +113,8 @@ enum SelfTest {
             app.play(app.library.videos.first { $0.path.contains(value) }!)
             while PerfTest.shared.lastShown < start, CACurrentMediaTime() - start < 4 { try? await Task.sleep(for: .milliseconds(5)) }
             print(String(format: "OPEN first picture after %.0f ms", (PerfTest.shared.lastShown - start) * 1000))
+        case "ontop": // covered windows don't draw, which spoils measurements
+            app.window?.level = .floating; app.window?.collectionBehavior.insert(.canJoinAllSpaces); app.window?.orderFrontRegardless()
         case "hide": NSApp.hide(nil)
         case "unhide": NSApp.unhide(nil); NSApp.activate()
         case "touch": app.touch()

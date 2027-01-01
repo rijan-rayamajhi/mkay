@@ -22,8 +22,8 @@ struct Video: Codable, Identifiable, Equatable {
 
     /// "4K", "1080p" and so on.
     var quality: String? {
-        // Judge by width too: a widescreen film is 1920x800 but still 1080p.
-        let lines = max(height, width * 9 / 16)
+        // Judge by both sides: a widescreen film is 1920x800 but still 1080p, and a phone video can be upright.
+        let lines = max(min(width, height), max(width, height) * 9 / 16)
         guard lines > 0 else { return nil }
         return lines >= 2000 ? "4K" : "\([1440, 1080, 720, 576, 480].first { lines >= $0 - 20 } ?? height)p"
     }

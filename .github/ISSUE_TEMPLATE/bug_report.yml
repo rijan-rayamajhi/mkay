@@ -10,7 +10,7 @@ body:
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: Mkay version, placeholder: "1.1.0" }
+    attributes: { label: Mkay version, placeholder: "1.3.0" }
     validations: { required: true }
   - type: input
     id: mac
@@ -21,3 +21,8 @@ body:
     attributes:
       label: About the video
       description: "If it happens with one file, its format and codecs. ffprobe or MediaInfo shows them."
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      description: "If it happens on a website, its address. Leave it out if you'd rather not say, because reports are public."
