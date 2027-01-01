@@ -34,7 +34,7 @@ You need a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 2. Open Mkay. macOS says it "could not verify" it. Click **Done**, not Move to Trash.
 3. Open **System Settings → Privacy & Security**, scroll down to Security, click **Open Anyway**, and confirm. If the button isn't there, open Mkay again first.
 
-The message appears because Apple only checks apps from developers with a paid membership, which Mkay doesn't have. It doesn't mean that anything harmful was found.
+The message appears because Apple only checks apps from developers with a paid membership, which Mkay doesn't have. It doesn't mean that anything harmful was found. If Mkay still doesn't open, see [Still not opening?](https://rijan-rayamajhi.github.io/mkay/#help)
 
 You only do this once. From 1.4.0 on, Mkay installs new versions itself, and only if they are signed with its own key. If you have an older version, download the new one once by hand. If you'd rather not trust a download, [build it yourself](#build-it-yourself); each release also lists a SHA-256 checksum.
 

@@ -78,6 +78,11 @@ li p { color:var(--soft); font-size:16px }
 .mac span.yes { background:#0a84ff; color:#fff; font-weight:600 }
 .mac.row { display:flex; align-items:center; gap:14px } .mac.row p { flex:1; color:inherit; font-size:13px } .mac.row span { flex:none }
 .install .lead { align-content:start } .why { margin-top:14px }
+.help { grid-column:1/-1; border-top:1px solid var(--line); padding-top:28px } .help h3 { font-size:20px; margin-bottom:8px }
+details { border-bottom:1px solid var(--line) } details:last-child { border:0 }
+summary { cursor:pointer; padding:14px 0; font-weight:500 } summary:hover { color:var(--warm) } summary:focus-visible { outline:3px solid var(--warm); outline-offset:3px }
+details p { color:var(--soft); font-size:16px; max-width:42em; padding:0 0 18px 18px }
+dialog .more { text-align:center; margin:16px 0 0; font-size:15px }
 dialog { margin:auto; width:min(520px,100% - 32px); max-height:calc(100dvh - 32px); overflow:auto; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:22px; padding:clamp(22px,4vw,34px); box-shadow:0 24px 80px #000a }
 dialog::backdrop { background:#0009; backdrop-filter:blur(6px) }
 dialog h2 { font-size:26px; outline:0 } dialog > p { color:var(--soft); font-size:16px; margin:8px 0 24px }
@@ -168,12 +173,20 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
         <p class="soft">Only download Mkay from this page or from <a href="https://github.com/rijan-rayamajhi/mkay/releases">GitHub</a>. You can also read <a href="https://github.com/rijan-rayamajhi/mkay">all of the code</a>, or build it yourself.</p>
       </div>
       <ol id="steps">
-        <li><h3>Drag Mkay to Applications</h3><p>Open Mkay.dmg, drag Mkay across, then open it from Applications.</p></li>
+        <li><h3>Drag Mkay to Applications</h3><p>Open Mkay.dmg and drag Mkay across. Then open it from Applications, not from the download window.</p></li>
         <li><h3>Click Done</h3><p>Not Move to Trash.</p>
           <div class="mac" role="img" aria-label="The macOS message: Mkay Not Opened, with the Done button highlighted"><b>“Mkay” Not Opened</b>Apple could not verify “Mkay” is free of malware that may harm your Mac or compromise your privacy.<div><span>Move to Trash</span><span class="yes">Done</span></div></div></li>
-        <li><h3>Click Open Anyway</h3><p>It’s in System Settings, under Privacy &amp; Security. Scroll down to Security, then confirm with your password. If the button isn’t there, open Mkay again first.</p>
+        <li><h3>Click Open Anyway</h3><p>It’s in System Settings, under Privacy &amp; Security. Scroll all the way down to Security, then confirm with your password. If the button isn’t there, open Mkay again first.</p>
           <div class="mac row" role="img" aria-label="The line in System Settings: Mkay was blocked to protect your Mac, with the Open Anyway button highlighted"><p>“Mkay” was blocked to protect your Mac.</p><span class="yes">Open Anyway</span></div></li>
       </ol>
+      <div class="help" id="help">
+        <h3>Still not opening?</h3>
+        <details><summary>The same message comes back every time</summary><p>Opening Mkay again doesn’t get past it. Only Open Anyway in System Settings does. It’s at the very bottom of Privacy &amp; Security, and it appears after you’ve tried to open Mkay.</p></details>
+        <details><summary>It says Mkay doesn’t work with this Mac or this version of macOS</summary><p>Mkay needs macOS 26 or later and a Mac with an Apple chip (M1 or newer). Apple menu, then About This Mac, shows both. It can’t run on Intel Macs.</p></details>
+        <details><summary>It says Mkay is damaged</summary><p>The download probably didn’t finish. Delete Mkay and the .dmg file, then download it again from this page.</p></details>
+        <details><summary>There is no Open Anyway button</summary><p>Open Mkay once more, click Done, then look again. On a Mac from work or school, the IT team may have to allow it.</p></details>
+        <details><summary>Nothing happens, or it closes right away</summary><p>That’s a bug, and we’d like to fix it. <a href="https://github.com/rijan-rayamajhi/mkay/issues/new/choose">Report it</a> with your Mac model and macOS version.</p></details>
+      </div>
     </section>
 
     <section>
@@ -189,6 +202,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
     <h2 id="started" tabindex="-1" autofocus>Mkay is downloading</h2>
     <p>macOS will ask you to approve it once. Here’s what to do.</p>
     <form method="dialog"><button class="button">Got it</button></form>
+    <p class="more"><a href="#help">Still not opening?</a></p>
   </dialog>
 
   <footer>
@@ -201,7 +215,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
 const guide = document.querySelector('dialog'), steps = document.getElementById('steps').cloneNode(true)
 steps.removeAttribute('id'); guide.querySelector('form').before(steps)
 for (const link of document.querySelectorAll('a[href$="/Mkay.dmg"]')) link.addEventListener('click', () => { guide.showModal(); guide.scrollTop = 0 })
-guide.addEventListener('click', event => { if (event.target === guide) guide.close() })
+guide.addEventListener('click', event => { if (event.target === guide || event.target.hash === '#help') guide.close() })
 
 const count = 40, start = 196, step = 2, length = 734
 const scrub = document.querySelector('.scrub'), input = scrub.querySelector('input')
