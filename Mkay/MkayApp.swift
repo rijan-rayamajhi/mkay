@@ -20,6 +20,7 @@ struct MkayApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 760)
         .commands {
+            CommandGroup(after: .appInfo) { UpdateCommands() }
             CommandGroup(replacing: .newItem) {
                 Button("Add Videos…") { app.chooseVideos() }.keyboardShortcut("o")
                 Button("Open Link…") { app.askForLink() }.keyboardShortcut("t")
@@ -76,7 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidBecomeActive(_ notification: Notification) { AppModel.shared.library.refresh() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.shared.floating }
     func applicationWillTerminate(_ notification: Notification) { AppModel.shared.savePosition(); AppModel.shared.library.flush() }
-    #if DEBUG
-    func applicationDidFinishLaunching(_ notification: Notification) { SelfTest.start() }
-    #endif
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Updates.shared.start()
+        #if DEBUG
+        SelfTest.start()
+        #endif
+    }
 }

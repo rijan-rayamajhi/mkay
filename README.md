@@ -23,7 +23,8 @@ QuickTime doesn't open MKV files. Mkay does, in an app that looks and feels like
 - **Fits or fills** the screen.
 - **Floats over other apps** with Picture in Picture, while you browse or work.
 - **Opens websites without the ads.** Paste a link in the Internet tab. Ads are blocked, and Mkay asks before a site sends you somewhere else.
-- **Stays private.** No account, no tracking. Your video files are never changed.
+- **Updates itself.** Mkay looks for a new version once a day and asks before installing it. It never interrupts a film.
+- **Stays private.** No account, no tracking. Your video files are never changed. The daily check only asks GitHub for the newest version, and you can turn it off in the Mkay menu.
 
 ## Install
 
@@ -33,7 +34,7 @@ You need a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 2. Open Mkay. macOS blocks it the first time, because the app isn't notarized by Apple (that needs a paid developer account).
 3. Within an hour, open **System Settings → Privacy & Security**, scroll down to Security, click **Open Anyway**, and confirm.
 
-You only do this once per version. If you'd rather not trust a download, [build it yourself](#build-it-yourself); each release also lists a SHA-256 checksum.
+You only do this once. From 1.4.0 on, Mkay installs new versions itself, and only if they are signed with its own key. If you have an older version, download the new one once by hand. If you'd rather not trust a download, [build it yourself](#build-it-yourself); each release also lists a SHA-256 checksum.
 
 ## Controls
 
@@ -98,6 +99,7 @@ The library and saved sites are kept in `~/Library/Application Support/Mkay`. `T
 
 ## Known limits
 
+- A copy built for Safari with `Tools/build.sh` doesn't update itself, because the download would take its Safari support away.
 - Apple silicon only.
 - Some ads get through, such as video ads inside YouTube and sponsored posts.
 - In Safari, a frame from another website can still redirect the whole page. Mkay itself catches this.

@@ -4,6 +4,13 @@
 <dict>
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
+	<key>SUFeedURL</key><string>https://rijan-rayamajhi.github.io/mkay/appcast.xml</string>
+	<key>SUPublicEDKey</key><string>A9CXnPuzBmZLq0cYpBFZlvBomJG7309mQHg4L846onY=</string>
+	<key>SUEnableAutomaticChecks</key><true/>
+	<key>SUVerifyUpdateBeforeExtraction</key><true/>
+	<key>SURequireSignedFeed</key><true/>
+	<key>SURequireFeedBundleIdentifier</key><true/>
+	<key>SUAllowsPackageUpdates</key><false/>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

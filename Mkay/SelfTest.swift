@@ -121,6 +121,12 @@ enum SelfTest {
         case "get": print("GET \(value) = \(player.text(value))")
         case "set": let parts = value.split(separator: "=").map(String.init); player.option(parts[0], parts[1])
         case "shot": shoot(value, app.window)
+        case "updates": // what the updater shows; "check" asks for one, "shot /a.png" takes a picture, "press Install" clicks
+            let shown = NSApp.windows.filter { $0.isVisible && $0 !== app.window && $0.styleMask.contains(.titled) }
+            if value == "check" { Updates.shared.check() }
+            else if value.hasPrefix("shot ") { shoot(String(value.dropFirst(5)), shown.first) }
+            else if value.hasPrefix("press ") { shown.first?.contentView.flatMap { button(String(value.dropFirst(6)), in: $0) }?.performClick(nil) }
+            else { print("UPDATES \(value) | canCheck=\(Updates.shared.canCheck) daily=\(Updates.shared.checksDaily) windows=\(shown.map(\.title)) film=\(app.current != nil)") }
         case "windows":
             for w in NSApp.windows where w.isVisible { print("WINDOW", type(of: w), w.level.rawValue, w.frame, "video=\(player.view.window === w)") }
         case "drawn": // what mpv has drawn, for windows that can't be captured
@@ -147,6 +153,11 @@ enum SelfTest {
     }
 
     /// An app may always capture its own windows.
+    private static func button(_ title: String, in view: NSView) -> NSButton? {
+        if let found = view as? NSButton, found.title.hasPrefix(title) { return found }
+        return view.subviews.lazy.compactMap { button(title, in: $0) }.first
+    }
+
     private static func shoot(_ path: String, _ window: NSWindow?) {
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"), let window,

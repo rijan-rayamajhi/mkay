@@ -38,7 +38,9 @@ build/Build/Products/Debug/Mkay.app/Contents/MacOS/Mkay
 
 1. Update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the project. In `CHANGELOG.md`, turn `## Unreleased` into `## X.Y.Z (YYYY-MM-DD)`.
 2. Run `Tools/changelog.py`. It makes the website's What's new page from `CHANGELOG.md`, so never edit `docs/changelog.html` by hand.
-3. Run `Tools/release.sh`. It stops if the version has no changelog entry or the page is out of date.
-4. Commit and push, then `gh release create vX.Y.Z dist/Mkay.dmg dist/Mkay.dmg.sha256`. `Tools/changelog.py X.Y.Z` prints the notes to use. Keep the file name, because the download links depend on it.
+3. Run `Tools/release.sh`. It stops if the version has no changelog entry or the page is out of date. It also signs the update and writes `docs/appcast.xml`, which installed copies read. Never edit that file by hand, and don't build again after this step: the signature only fits this exact `dist/Mkay.dmg`.
+4. Commit and push to `main`, then right away `gh release create vX.Y.Z dist/Mkay.dmg dist/Mkay.dmg.sha256`. `Tools/changelog.py X.Y.Z` prints the notes to use. Keep the file name, because the download links depend on it.
+
+Updates are signed with a private key kept in the maintainer's Keychain (account `mkay`). Keep a backup somewhere safe and never commit it: without the key, installed copies can't be updated anymore. `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account mkay -x FILE` exports it, and `-f FILE` brings it to another Mac.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE), and to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

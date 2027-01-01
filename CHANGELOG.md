@@ -2,6 +2,18 @@
 
 Every change people can notice is listed here, newest first. The [What's new page](https://rijan-rayamajhi.github.io/mkay/changelog.html) is made from this file.
 
+## 1.4.0 (2027-01-01)
+
+### Added
+
+- Automatic updates. Mkay looks for a new version once a day and installs it when you agree, or by itself if you tick that in the update window. It never interrupts a film.
+- Check for Updates, in the Mkay menu. Daily checks can be turned off there too.
+
+### Known issues
+
+- Versions before this one can't update themselves, so 1.4.0 has to be downloaded once by hand.
+- A copy you build for Safari doesn't update itself, because the download doesn't include Safari support.
+
 ## 1.3.0 (2027-01-01)
 
 ### Added

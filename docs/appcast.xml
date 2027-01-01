@@ -1,0 +1,32 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Mkay</title>
+        <sparkle:bundleIdentifier>local.mkay.player</sparkle:bundleIdentifier>
+        <item>
+            <title>1.4.0</title>
+            <pubDate>Fri, 01 Jan 2027 23:19:12 +0545</pubDate>
+            <link>https://rijan-rayamajhi.github.io/mkay/</link>
+            <sparkle:fullReleaseNotesLink>https://rijan-rayamajhi.github.io/mkay/changelog.html</sparkle:fullReleaseNotesLink>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[### Added
+
+- Automatic updates. Mkay looks for a new version once a day and installs it when you agree, or by itself if you tick that in the update window. It never interrupts a film.
+- Check for Updates, in the Mkay menu. Daily checks can be turned off there too.
+
+### Known issues
+
+- Versions before this one can't update themselves, so 1.4.0 has to be downloaded once by hand.
+- A copy you build for Safari doesn't update itself, because the download doesn't include Safari support.
+]]></description>
+            <enclosure url="https://github.com/rijan-rayamajhi/mkay/releases/download/v1.4.0/Mkay.dmg" length="21578222" type="application/octet-stream" sparkle:edSignature="a9zaCxa5DzpTrWlQR6hQTsT+Sc+bbzhmHTLsD/YOwPA7+5+kdmSa06lYTevZcw/emVqQgFsstkFa1kS/CxhKAA=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: OCier8nAVIHy+xjS1HAwMven92XGL+NT4GrtzoQpWKqvoTEzmu+cuIUPmt4hoIfSQDSwy7bO8JhEjyEZ9YeOAA==
+length: 1945
+-->

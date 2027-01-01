@@ -107,6 +107,7 @@ final class AppModel {
         savePosition()
         player.close()
         current = nil
+        Updates.shared.filmClosed()
     }
 
     // MARK: Picture in Picture
