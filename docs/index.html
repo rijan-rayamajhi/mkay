@@ -71,6 +71,17 @@ ol { padding:0; list-style:none; counter-reset:n; display:grid; gap:22px }
 li { counter-increment:n; padding-left:46px; position:relative }
 li::before { content:counter(n); position:absolute; left:0; top:-1px; width:30px; height:30px; border-radius:50%; background:var(--panel); border:1px solid var(--line); display:grid; place-items:center; font-size:14px; font-weight:600 }
 li p { color:var(--soft); font-size:16px }
+.mac { margin-top:12px; background:#2a2b30; border:1px solid #ffffff1f; border-radius:14px; padding:16px; font-size:13px; line-height:1.4; color:#f2f1ee; max-width:340px; box-shadow:0 8px 24px #0005 }
+.mac b { display:block; font-size:14px; margin-bottom:4px }
+.mac div { display:flex; gap:8px; margin-top:14px }
+.mac span { flex:1; text-align:center; padding:6px 10px; border-radius:99px; background:#ffffff1a; color:#c9cad1; white-space:nowrap }
+.mac span.yes { background:#0a84ff; color:#fff; font-weight:600 }
+.mac.row { display:flex; align-items:center; gap:14px } .mac.row p { flex:1; color:inherit; font-size:13px } .mac.row span { flex:none }
+.install .lead { align-content:start } .why { margin-top:14px }
+dialog { margin:auto; width:min(520px,100% - 32px); max-height:calc(100dvh - 32px); overflow:auto; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:22px; padding:clamp(22px,4vw,34px); box-shadow:0 24px 80px #000a }
+dialog::backdrop { background:#0009; backdrop-filter:blur(6px) }
+dialog h2 { font-size:26px; outline:0 } dialog > p { color:var(--soft); font-size:16px; margin:8px 0 24px }
+dialog .button { display:block; width:100%; margin-top:26px; border:0; font:inherit; font-weight:600; cursor:pointer }
 .last { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:clamp(28px,5vw,56px); display:grid; gap:16px; justify-items:start }
 .last > p { max-width:38em }
 footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); padding:28px 0 48px; font-size:14px; color:var(--soft); display:grid; gap:8px }
@@ -91,7 +102,7 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
       <p class="soft">A Mac player for the files QuickTime won’t open, with a glass playhead and nothing to set up. It opens websites too, without the ads.</p>
       <div class="get">
         <a class="button" href="https://github.com/rijan-rayamajhi/mkay/releases/latest/download/Mkay.dmg">Download for Mac</a>
-        <small>Free and open source. Needs Apple silicon and macOS 26.</small>
+        <small>Free and open source. Needs Apple silicon and macOS 26.<br>macOS asks you to approve Mkay once. <a href="#install">Here’s how</a></small>
       </div>
     </div>
 
@@ -151,12 +162,17 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
     <section id="install" class="install">
       <div class="lead">
         <h2>Install in a minute</h2>
-        <p class="soft">macOS will stop Mkay the first time you open it. That’s because the app isn’t notarized by Apple, which needs a paid developer account. You only do this once, because Mkay updates itself afterwards. You can read all of the code, or build it yourself.</p>
+        <p class="soft">The first time you open Mkay, macOS says it could not verify it. You approve it once, and after that Mkay opens normally and updates itself.</p>
+        <h3 class="why">Why does that message appear?</h3>
+        <p class="soft">Apple checks apps from developers who pay for a yearly membership. Mkay is free and doesn’t have one, so Apple hasn’t checked it. The message doesn’t mean that anything harmful was found.</p>
+        <p class="soft">Only download Mkay from this page or from <a href="https://github.com/rijan-rayamajhi/mkay/releases">GitHub</a>. You can also read <a href="https://github.com/rijan-rayamajhi/mkay">all of the code</a>, or build it yourself.</p>
       </div>
-      <ol>
-        <li><h3>Download and drag</h3><p>Open Mkay.dmg and drag Mkay to Applications.</p></li>
-        <li><h3>Open it once</h3><p>macOS says it was blocked. Close that message.</p></li>
-        <li><h3>Allow it</h3><p>Within an hour, go to System Settings, then Privacy &amp; Security. Scroll down to Security and click Open Anyway.</p></li>
+      <ol id="steps">
+        <li><h3>Drag Mkay to Applications</h3><p>Open Mkay.dmg, drag Mkay across, then open it from Applications.</p></li>
+        <li><h3>Click Done</h3><p>Not Move to Trash.</p>
+          <div class="mac" role="img" aria-label="The macOS message: Mkay Not Opened, with the Done button highlighted"><b>“Mkay” Not Opened</b>Apple could not verify “Mkay” is free of malware that may harm your Mac or compromise your privacy.<div><span>Move to Trash</span><span class="yes">Done</span></div></div></li>
+        <li><h3>Click Open Anyway</h3><p>It’s in System Settings, under Privacy &amp; Security. Scroll down to Security, then confirm with your password. If the button isn’t there, open Mkay again first.</p>
+          <div class="mac row" role="img" aria-label="The line in System Settings: Mkay was blocked to protect your Mac, with the Open Anyway button highlighted"><p>“Mkay” was blocked to protect your Mac.</p><span class="yes">Open Anyway</span></div></li>
       </ol>
     </section>
 
@@ -169,12 +185,24 @@ footer { margin-top:clamp(64px,9vw,112px); border-top:1px solid var(--line); pad
     </section>
   </main>
 
+  <dialog aria-labelledby="started">
+    <h2 id="started" tabindex="-1" autofocus>Mkay is downloading</h2>
+    <p>macOS will ask you to approve it once. Here’s what to do.</p>
+    <form method="dialog"><button class="button">Got it</button></form>
+  </dialog>
+
   <footer>
     <p>Film stills: Tears of Steel, Big Buck Bunny, Elephants Dream and Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY</a>. Article shown: <a href="https://en.wikipedia.org/wiki/Big_Buck_Bunny">Big Buck Bunny</a> on Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
     <p>Mkay includes mpv, FFmpeg and other libraries under <a href="https://github.com/rijan-rayamajhi/mkay/blob/main/Mkay/Legal/ThirdPartyNotices.txt">their own licenses</a>. Its ad filters come from <a href="https://easylist.to">EasyList</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
   </footer>
 </div>
 <script>
+// The same steps as under Install, shown when the download starts.
+const guide = document.querySelector('dialog'), steps = document.getElementById('steps').cloneNode(true)
+steps.removeAttribute('id'); guide.querySelector('form').before(steps)
+for (const link of document.querySelectorAll('a[href$="/Mkay.dmg"]')) link.addEventListener('click', () => { guide.showModal(); guide.scrollTop = 0 })
+guide.addEventListener('click', event => { if (event.target === guide) guide.close() })
+
 const count = 40, start = 196, step = 2, length = 734
 const scrub = document.querySelector('.scrub'), input = scrub.querySelector('input')
 const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d')
